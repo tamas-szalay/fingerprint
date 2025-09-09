@@ -36,6 +36,8 @@ static NSString *cachedDeviceId = nil;
 + (nullable NSString *)generateDeviceIdWithError:(NSError **)errorPtr; {
     NSString *vendorId = [self getIDFV];
 
+    // If no unique ID is available, return nil and set error
+    // Alternatively we could generate a UUID
     if (vendorId == nil) {
         *errorPtr = [NSError errorWithDomain:@"com.fingerpint.error" code:-9001 userInfo:@{ NSLocalizedDescriptionKey : @"Can not generate unique device ID" }];
         return nil;
