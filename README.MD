@@ -22,3 +22,7 @@ Instead of using the system provided unique id (or when, for some reason, it's n
 Stored in the Keychain, which is secure and keeps the data after app uninstall/re-install (but it's not guaranteed).
 ### Android
 Stored in EncryptedSharedPreferences, which is secure, but also became deprecated, so there is a fallback for the regular SharedPreferences. This could be improved by implementing custom encryption, and storing the cryptographic key in the KeyStore, or using a cryptographic 3rd party library. Also, it could be stored in an external directory too, but it's important to encrypt it, and also store it or it's hash internally in the app, because it's easy to access and modify by the user or other applications.
+
+## Time tracking
+I worked ~4 hours on the iOS part, I haven't used Objective-C in the last 6-7 years, so it was a bit weird at first.
+The Android part took about twice as long, since it's not my main speciality, and had to do a little more research.
