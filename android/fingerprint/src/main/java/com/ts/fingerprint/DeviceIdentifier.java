@@ -3,6 +3,8 @@ package com.ts.fingerprint;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -55,17 +57,17 @@ public class DeviceIdentifier {
         executor.execute(new Runnable() {
             @Override
             public void run() {
-//                SharedPreferences prefs = getSecureSharedPreferences(context);
-//                String storedDeviceId = prefs.getString(PREFS_DEVICE_ID, null);
-//                if (storedDeviceId != null && !storedDeviceId.isEmpty()) {
-//                    notifyResult(storedDeviceId, null, callback);
-//                    return;
-//                }
+                SharedPreferences prefs = getSecureSharedPreferences(context);
+                String storedDeviceId = prefs.getString(PREFS_DEVICE_ID, null);
+                if (storedDeviceId != null && !storedDeviceId.isEmpty()) {
+                    notifyResult(storedDeviceId, null, callback);
+                    return;
+                }
 
                 String deviceId = generateDeviceId(context);
                 if (deviceId != null && !deviceId.isEmpty()) {
                     // Store it for faster access next time
-//                    prefs.edit().putString(PREFS_DEVICE_ID, deviceId).apply();
+                    prefs.edit().putString(PREFS_DEVICE_ID, deviceId).apply();
                     cachedDeviceId = deviceId;
                     notifyResult(deviceId, null, callback);
                     return;
@@ -121,12 +123,6 @@ public class DeviceIdentifier {
             fingerprint.add(androidId);
         }
 
-        // Google Services Framework ID (persistent across re-installs)
-        String gsfId = getGoogleServicesFrameworkId(context);
-        if (gsfId != null && !gsfId.isEmpty()) {
-            fingerprint.add(gsfId);
-        }
-
         // If no unique ID is available, return null and handle error above
         // Alternatively we could generate a UUID
         if (fingerprint.isEmpty()) {
@@ -168,15 +164,6 @@ public class DeviceIdentifier {
         }
 
         return sha256Hash(String.join("|", fingerprint));
-    }
-
-    @SuppressLint("HardwareIds")
-    private static String getGoogleServicesFrameworkId(Context context) {
-        try {
-            return Settings.Secure.getString(context.getContentResolver(), "android_id");
-        } catch (Exception e) {
-            return null;
-        }
     }
 
     private static String sha256Hash(String input) {
